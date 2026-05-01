@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GamePulse</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: rgba(255,255,255,0.08);
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --text: #f0f0f8;
+    --muted: #6b6b80;
+    --tag-bg: rgba(124,58,237,0.15);
+    --tag-text: #a78bfa;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; background: linear-gradient(90deg, #7c3aed, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .logo span { color: var(--accent2); -webkit-text-fill-color: initial; }
+  
+  .header-actions { display: flex; align-items: center; gap: 12px; }
+  .live-badge { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; color: #4ade80; text-transform: uppercase; letter-spacing: 1px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  
+  .hero { padding: 2.5rem 2rem 1.5rem; border-bottom: 1px solid var(--border); }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 5vw, 60px); letter-spacing: 1px; line-height: 1; margin-bottom: 0.5rem; }
+  .hero h1 em { font-style: normal; background: linear-gradient(90deg, #7c3aed, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { color: var(--muted); font-size: 14px; }
+  
+  .controls { padding: 1.25rem 2rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+  .filter-btn {
+    padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: 13px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active { border-color: var(--accent); color: var(--accent); background: var(--tag-bg); }
+  .filter-btn.active { font-weight: 500; }
+  
+  .refresh-btn {
+    margin-left: auto; padding: 8px 20px; border-radius: 8px;
+    background: var(--accent); border: none; color: white; font-size: 13px; font-weight: 500;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 8px;
+    transition: opacity 0.2s;
+  }
+  .refresh-btn:hover { opacity: 0.85; }
+  .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .spin { animation: spin 1s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1px; background: var(--border); }
+  .grid-inner { background: var(--bg); }
+  
+  .card {
+    background: var(--surface); padding: 1.5rem;
+    transition: background 0.2s;
+    display: flex; flex-direction: column; gap: 12px;
+    animation: fadeIn 0.4s ease both;
+    cursor: pointer;
+  }
+  .card:hover { background: var(--surface2); }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  
+  .card-meta { display: flex; align-items: center; gap: 8px; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; background: var(--tag-bg); color: var(--tag-text); text-transform: uppercase; letter-spacing: 0.5px; }
+  .tag.pc { background: rgba(6,182,212,0.15); color: #67e8f9; }
+  .tag.ps { background: rgba(37,99,235,0.15); color: #93c5fd; }
+  .tag.xbox { background: rgba(22,163,74,0.15); color: #86efac; }
+  .tag.nintendo { background: rgba(220,38,38,0.15); color: #fca5a5; }
+  .tag.mobile { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .time { font-size: 12px; color: var(--muted); margin-left: auto; }
+  
+  .card-title { font-size: 16px; font-weight: 500; line-height: 1.35; }
+  .card-summary { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .card-source { font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .source-link { color: var(--accent2); text-decoration: none; font-size: 12px; }
+  .source-link:hover { text-decoration: underline; }
+  
+  .skeleton { background: var(--surface2); border-radius: 4px; animation: shimmer 1.5s infinite; }
+  @keyframes shimmer { 0%,100%{opacity:0.5} 50%{opacity:1} }
+  
+  .empty { grid-column: 1/-1; text-align: center; padding: 4rem 2rem; color: var(--muted); }
+  .empty h3 { font-size: 18px; margin-bottom: 8px; color: var(--text); }
+  
+  .status-bar { padding: 0.75rem 2rem; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .ai-badge { font-size: 11px; color: var(--accent2); background: rgba(6,182,212,0.1); padding: 2px 8px; border-radius: 10px; border: 1px solid rgba(6,182,212,0.2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Game<span style="background:linear-gradient(90deg,#7c3aed,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Pulse</span></div>
+  <div class="header-actions">
+    <div class="live-badge"><div class="live-dot"></div> En directo</div>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Noticias de <em>Videojuegos</em></h1>
+  <p>Resumidas automáticamente con IA • Actualizadas en tiempo real</p>
+</div>
+
+<div class="controls">
+  <button class="filter-btn active" onclick="filterBy('all', this)">Todas</button>
+  <button class="filter-btn" onclick="filterBy('pc', this)">PC</button>
+  <button class="filter-btn" onclick="filterBy('ps', this)">PlayStation</button>
+  <button class="filter-btn" onclick="filterBy('xbox', this)">Xbox</button>
+  <button class="filter-btn" onclick="filterBy('nintendo', this)">Nintendo</button>
+  <button class="filter-btn" onclick="filterBy('mobile', this)">Mobile</button>
+  <button class="refresh-btn" id="refreshBtn" onclick="loadNews()">
+    <span id="refreshIcon">↺</span> Actualizar noticias
+  </button>
+</div>
+
+<div style="background:var(--bg)">
+  <div class="grid" id="newsGrid">
+    <div style="grid-column:1/-1;padding:3rem;text-align:center;color:var(--muted)">
+      Haz clic en <strong style="color:var(--text)">Actualizar noticias</strong> para cargar las últimas novedades
+    </div>
+  </div>
+</div>
+
+<div class="status-bar" id="statusBar">
+  <span class="ai-badge">IA</span>
+  <span id="statusText">Listo para cargar noticias de videojuegos</span>
+</div>
+
+<script>
+let currentFilter = 'all';
+let allCards = [];
+
+function filterBy(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+}
+
+function renderCards() {
+  const grid = document.getElementById('newsGrid');
+  const filtered = currentFilter === 'all' ? allCards : allCards.filter(c => c.platform === currentFilter);
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty"><h3>Sin resultados</h3><p>No hay noticias para este filtro</p></div>';
+    return;
+  }
+  grid.innerHTML = filtered.map((c, i) => `
+    <div class="card" style="animation-delay:${i*0.05}s" onclick="openLink('${c.url}')">
+      <div class="card-meta">
+        <span class="tag ${c.platform}">${c.platformLabel}</span>
+        <span class="time">${c.time}</span>
+      </div>
+      <div class="card-title">${c.title}</div>
+      <div class="card-summary">${c.summary}</div>
+      <div class="card-source">
+        <span>${c.source}</span>
+        <a class="source-link" href="${c.url}" onclick="event.stopPropagation()">Leer más →</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showSkeletons() {
+  const grid = document.getElementById('newsGrid');
+  grid.innerHTML = Array(6).fill(0).map(() => `
+    <div class="card">
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="skeleton" style="width:60px;height:22px;border-radius:20px"></div>
+        <div class="skeleton" style="width:50px;height:14px;margin-left:auto"></div>
+      </div>
+      <div class="skeleton" style="height:20px;width:90%"></div>
+      <div class="skeleton" style="height:14px;width:100%"></div>
+      <div class="skeleton" style="height:14px;width:85%"></div>
+      <div class="skeleton" style="height:14px;width:70%"></div>
+    </div>
+  `).join('');
+}
+
+async function loadNews() {
+  const btn = document.getElementById('refreshBtn');
+  const icon = document.getElementById('refreshIcon');
+  const status = document.getElementById('statusText');
+
+  btn.disabled = true;
+  icon.className = 'spin';
+  icon.textContent = '↻';
+  showSkeletons();
+  status.textContent = 'Buscando las últimas noticias de videojuegos...';
+
+  const prompt = `Eres un periodista de videojuegos. Busca en la web las 9 noticias más recientes e importantes de videojuegos de los últimos días y devuelve SOLO un array JSON válido sin markdown, sin backticks, sin texto adicional. Cada objeto debe tener exactamente estas claves:
+- "title": titular de la noticia en español (máx 80 chars)
+- "summary": resumen en español de 2-3 frases (máx 180 chars)
+- "source": nombre del medio (Eurogamer, IGN, GameSpot, Vandal, 3DJuegos, etc.)
+- "url": URL real del artículo si la conoces, o "https://www.google.com/search?q=" + título codificado
+- "platform": una de estas opciones: "pc", "ps", "xbox", "nintendo", "mobile", o "all"
+- "platformLabel": nombre bonito de la plataforma (PC, PlayStation, Xbox, Nintendo, Mobile, General)
+- "time": hace cuánto salió la noticia (ej: "hace 2h", "ayer", "hace 3 días")
+
+Devuelve SOLO el JSON array, nada más.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 2000,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    const fullText = data.content.map(b => b.type === 'text' ? b.text : '').join('');
+    const clean = fullText.replace(/```json|```/g, '').trim();
+    const start = clean.indexOf('[');
+    const end = clean.lastIndexOf(']');
+    const jsonStr = clean.slice(start, end + 1);
+    allCards = JSON.parse(jsonStr);
+    renderCards();
+    status.textContent = `${allCards.length} noticias cargadas y resumidas con IA • ${new Date().toLocaleTimeString('es-ES')}`;
+  } catch(e) {
+    document.getElementById('newsGrid').innerHTML = '<div class="empty"><h3>Error al cargar</h3><p>No se pudieron obtener las noticias. Inténtalo de nuevo.</p></div>';
+    status.textContent = 'Error al conectar con la IA';
+  }
+
+  btn.disabled = false;
+  icon.className = '';
+  icon.textContent = '↺';
+}
+</script>
+</body>
+</html>
